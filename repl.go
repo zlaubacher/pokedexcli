@@ -1,6 +1,16 @@
 package main
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/zlaubacher/pokedexcli/internal/pokeapi"
+)
+
+type Config struct {
+	Next     *string
+	Previous *string
+	Client   pokeapi.Client
+}
 
 func cleanInput(text string) []string {
 	text = strings.ToLower(text)
