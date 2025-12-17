@@ -13,7 +13,7 @@ func main() {
 	scanner := bufio.NewScanner(os.Stdin)
 
 	cfg := Config{
-		Client: pokeapi.NewClient(5 * time.Second),
+		Client: pokeapi.NewClient(5*time.Second, 5*time.Second),
 	}
 
 	for {
