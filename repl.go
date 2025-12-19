@@ -10,6 +10,7 @@ type Config struct {
 	Next     *string
 	Previous *string
 	Client   pokeapi.Client
+	Pokedex  map[string]pokeapi.Pokemon
 }
 
 func cleanInput(text string) []string {

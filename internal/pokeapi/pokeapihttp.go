@@ -24,6 +24,20 @@ type RespShallowLocations struct {
 	} `json:"results"`
 }
 
+type Location struct {
+	Name              string `json:"name"`
+	PokemonEncounters []struct {
+		Pokemon struct {
+			Name string `json:"name"`
+		} `json:"pokemon"`
+	} `json:"pokemon_encounters"`
+}
+
+type Pokemon struct {
+	Name           string `json:"name"`
+	BaseExperience int    `json:"base_experience"`
+}
+
 func NewClient(timeout, cacheInterval time.Duration) Client {
 	return Client{
 		cache: pokecache.NewCache(cacheInterval),
@@ -61,4 +75,66 @@ func (c *Client) GetLocationAreas(url string) (RespShallowLocations, error) {
 	c.cache.Add(url, dat)
 
 	return respLocations, nil
+}
+
+func (c *Client) GetLocation(locationName string) (Location, error) {
+	url := baseURL + "/location-area/" + locationName
+	if val, ok := c.cache.Get(url); ok {
+		var location Location
+		if err := json.Unmarshal(val, &location); err != nil {
+			return Location{}, err
+		}
+		return location, nil
+	}
+
+	resp, err := c.httpClient.Get(url)
+	if err != nil {
+		return Location{}, err
+	}
+	defer resp.Body.Close()
+
+	dat, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return Location{}, err
+	}
+
+	var location Location
+	if err := json.Unmarshal(dat, &location); err != nil {
+		return Location{}, err
+	}
+
+	c.cache.Add(url, dat)
+
+	return location, nil
+}
+
+func (c *Client) GetPokemon(pokemonName string) (Pokemon, error) {
+	url := baseURL + "/pokemon/" + pokemonName
+	if val, ok := c.cache.Get(url); ok {
+		var pokemon Pokemon
+		if err := json.Unmarshal(val, &pokemon); err != nil {
+			return Pokemon{}, err
+		}
+		return pokemon, nil
+	}
+
+	resp, err := c.httpClient.Get(url)
+	if err != nil {
+		return Pokemon{}, err
+	}
+	defer resp.Body.Close()
+
+	dat, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return Pokemon{}, err
+	}
+
+	var pokemon Pokemon
+	if err := json.Unmarshal(dat, &pokemon); err != nil {
+		return Pokemon{}, err
+	}
+
+	c.cache.Add(url, dat)
+
+	return pokemon, nil
 }

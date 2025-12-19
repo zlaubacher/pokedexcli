@@ -2,16 +2,18 @@ package main
 
 import (
 	"fmt"
+	"math/rand"
 	"os"
+	"strings"
 )
 
-func commandExit(cfg *Config) error {
+func commandExit(cfg *Config, args ...string) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return nil
 }
 
-func commandHelp(cfg *Config) error {
+func commandHelp(cfg *Config, args ...string) error {
 	fmt.Print(`Welcome to the Pokedex!
 Usage:
 `)
@@ -21,7 +23,7 @@ Usage:
 	return nil
 }
 
-func commandMap(cfg *Config) error {
+func commandMap(cfg *Config, args ...string) error {
 	var url string
 	if cfg.Next == nil {
 		url = "https://pokeapi.co/api/v2/location-area"
@@ -42,7 +44,7 @@ func commandMap(cfg *Config) error {
 	return nil
 }
 
-func commandMapb(cfg *Config) error {
+func commandMapb(cfg *Config, args ...string) error {
 	if cfg.Previous == nil {
 		fmt.Println("you're on the first page")
 		return nil
@@ -59,6 +61,63 @@ func commandMapb(cfg *Config) error {
 
 	cfg.Next = resp.Next
 	cfg.Previous = resp.Previous
+
+	return nil
+}
+
+func commandExplore(cfg *Config, args ...string) error {
+	if len(args) == 0 {
+		fmt.Println("you must provide a location name")
+		return nil
+	}
+
+	areaName := strings.Join(args, " ")
+
+	resp, err := cfg.Client.GetLocation(areaName)
+	if err != nil {
+		return err
+	}
+
+	fmt.Println("Exploring " + areaName + "...")
+	fmt.Println("Found Pokemon:")
+	for _, enc := range resp.PokemonEncounters {
+		fmt.Println(" - " + enc.Pokemon.Name)
+	}
+
+	return nil
+}
+
+func commandCatch(cfg *Config, args ...string) error {
+	if len(args) == 0 {
+		fmt.Println("you must provide the name of the Pokemon you're trying to catch")
+		return nil
+	}
+
+	pokemonName := strings.Join(args, "-")
+
+	pokemon, err := cfg.Client.GetPokemon(pokemonName)
+	if err != nil {
+		return err
+	}
+
+	randomNumber := rand.Intn(100)
+
+	var divisor float64
+	if pokemon.BaseExperience >= 250 {
+		divisor = 6.5
+	} else {
+		divisor = 4.0
+	}
+
+	catchChance := 100 - int(float64(pokemon.BaseExperience)/divisor)
+
+	fmt.Printf("Throwing a Pokeball at %s...\n", pokemon.Name)
+	if randomNumber < catchChance {
+		fmt.Printf("%s was caught!\n", pokemon.Name)
+		cfg.Pokedex[pokemon.Name] = pokemon
+	} else {
+		fmt.Printf("%s escaped!\n", pokemon.Name)
+	}
 
 	return nil
 }
