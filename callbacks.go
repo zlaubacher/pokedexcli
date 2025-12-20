@@ -20,6 +20,8 @@ Usage:
 	for _, cmd := range getCommands() {
 		fmt.Printf("%s: %s\n", cmd.name, cmd.description)
 	}
+	fmt.Println()
+
 	return nil
 }
 
@@ -37,6 +39,7 @@ func commandMap(cfg *Config, args ...string) error {
 	for _, loc := range resp.Results {
 		fmt.Println(loc.Name)
 	}
+	fmt.Println()
 
 	cfg.Next = resp.Next
 	cfg.Previous = resp.Previous
@@ -58,6 +61,7 @@ func commandMapb(cfg *Config, args ...string) error {
 	for _, loc := range resp.Results {
 		fmt.Println(loc.Name)
 	}
+	fmt.Println()
 
 	cfg.Next = resp.Next
 	cfg.Previous = resp.Previous
@@ -83,6 +87,7 @@ func commandExplore(cfg *Config, args ...string) error {
 	for _, enc := range resp.PokemonEncounters {
 		fmt.Println(" - " + enc.Pokemon.Name)
 	}
+	fmt.Println()
 
 	return nil
 }
@@ -118,6 +123,51 @@ func commandCatch(cfg *Config, args ...string) error {
 	} else {
 		fmt.Printf("%s escaped!\n", pokemon.Name)
 	}
+	fmt.Println()
+
+	return nil
+}
+
+func commandInspect(cfg *Config, args ...string) error {
+	if len(args) == 0 {
+		fmt.Println("you must provide the name of the Pokemon you're trying to catch")
+		return nil
+	}
+
+	pokemonName := strings.Join(args, "-")
+
+	pokemon, ok := cfg.Pokedex[pokemonName]
+	if !ok {
+		fmt.Println("you have not caught that Pokemon")
+		return nil
+	}
+
+	fmt.Println("Name:", pokemon.Name)
+	fmt.Println("Height:", pokemon.Height)
+	fmt.Println("Weight:", pokemon.Weight)
+	fmt.Println("Base Stats:")
+	for _, stat := range pokemon.Stats {
+		fmt.Printf("  -%s: %d\n", stat.Stat.Name, stat.BaseStat)
+	}
+	fmt.Println("Types:")
+	for _, pokemonType := range pokemon.Types {
+		fmt.Printf("  -%s\n", pokemonType.Type.Name)
+	}
+	fmt.Println()
+
+	return nil
+}
+
+func commandPokedex(cfg *Config, args ...string) error {
+	if len(cfg.Pokedex) == 0 {
+		fmt.Println("No Pokemon registered in the Pokedex. Search with the Map and Explore commands, then use the Catch command to add to its contents!")
+	} else {
+		fmt.Println("Your Pokedex:")
+		for pokemonName := range cfg.Pokedex {
+			fmt.Printf("  - %s\n", pokemonName)
+		}
+	}
+	fmt.Println()
 
 	return nil
 }

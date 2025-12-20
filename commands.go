@@ -38,5 +38,15 @@ func getCommands() map[string]cliCommand {
 			description: "Performs a check to see if the Pokemon is caught and added to the Pokedex.",
 			callback:    commandCatch,
 		},
+		"inspect": {
+			name:        "inspect <pokemon_name>",
+			description: "displays detailed information on the requested Pokemon.",
+			callback:    commandInspect,
+		},
+		"pokedex": {
+			name:        "pokedex",
+			description: "displays a list of all of the Pokemon that have been caught in the current session",
+			callback:    commandPokedex,
+		},
 	}
 }
